@@ -54,7 +54,9 @@ jobs:
 
       - name: Parse Version
         id: version
-        run: echo "version=$(grep -E '^mod\.version = ' stonecutter.properties.toml | cut -d '\"' -f 2)" >> "$GITHUB_OUTPUT"
+        run: |
+          version=$(sed -n 's/^mod\.version = "\(.*\)"/\1/p' stonecutter.properties.toml)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Build
         run: |
@@ -71,7 +73,7 @@ jobs:
       - name: Publish
         uses: Kir-Antipov/mc-publish@v3.3
         with:
-          version: PlayerBehaviorRecord-${{ steps.version.outputs.version }}-${{ matrix.target }}
+          version: ${{ steps.version.outputs.version }}-${{ matrix.target }}
           name: PlayerBehaviorRecord-${{ steps.version.outputs.version }}-${{ matrix.target }}
 
           modrinth-id: ciA0JPWg
@@ -80,6 +82,8 @@ jobs:
           files: |
             build/libs/${{ steps.version.outputs.version }}/PlayerBehaviorRecord-${{ steps.version.outputs.version }}+${{ matrix.target }}.jar
           changelog-file: RELEASE_CHANGELOG.md
+          version-type: release
+          environment: server
 
           loaders: |
             fabric
