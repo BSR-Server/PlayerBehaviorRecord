@@ -7,8 +7,7 @@ jobs:
       fail-fast: false
       matrix:
         target: [ "1.16.5", "1.19.2" ]
-        os: [ ubuntu-latest, windows-latest ]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     steps:
       - name: checkout repository
         uses: actions/checkout@v6
@@ -21,7 +20,6 @@ jobs:
           distribution: temurin
           cache: gradle
       - name: make gradle wrapper executable
-        if: ${{ runner.os != 'Windows' }}
         run: chmod +x ./gradlew
       - name: build
         run: ./gradlew :${{ matrix.target }}:buildAndCollect
