@@ -7,7 +7,7 @@ import java.util.HashMap;
 
 import lombok.Builder;
 import lombok.Data;
-import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.level.ServerPlayer;
 
 import com.zhanganzhi.playerbehaviorrecord.PlayerBehaviorRecord;
 import com.zhanganzhi.playerbehaviorrecord.utils.Utils;
@@ -34,15 +34,15 @@ public class PlayerActivityBehaviorManager {
         this.playerBehaviorRecord = playerBehaviorRecord;
     }
 
-    public void join(ServerPlayerEntity player) {
+    public void join(ServerPlayer player) {
         // only record real player
         if (Utils.isBot(player)) {
             return;
         }
 
         // save data to variable
-        String playerUUID = player.getUuidAsString();
-        InetSocketAddress address = (InetSocketAddress) player.networkHandler.connection.getAddress();
+        String playerUUID = player.getStringUUID();
+        InetSocketAddress address = (InetSocketAddress) player.connection.connection.getRemoteAddress();
 
         // save data to map
         this.playerActivityDataHashMap.put(
@@ -51,21 +51,21 @@ public class PlayerActivityBehaviorManager {
                         .builder()
                         .serverName(this.playerBehaviorRecord.getConfigManager().getConfig().getServerName())
                         .playerUUID(playerUUID)
-                        .playerName(player.getEntityName())
+                        .playerName(player.getName().getString())
                         .loginIP(address.getAddress().getHostAddress())
                         .loginAt(Instant.now())
                         .build()
         );
     }
 
-    public void disconnect(ServerPlayerEntity player) {
+    public void disconnect(ServerPlayer player) {
         // only record real player
         if (Utils.isBot(player)) {
             return;
         }
 
         // save data to variable
-        String playerUUID = player.getUuidAsString();
+        String playerUUID = player.getStringUUID();
         PlayerActivityData playerActivityData = this.playerActivityDataHashMap.get(playerUUID);
         Instant loginAt = playerActivityData.getLoginAt();
         Instant now = Instant.now();

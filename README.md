@@ -1,10 +1,12 @@
 # Player Behavior Record
 
-[![License](https://shields.io/github/license/AnzhiZhang/PlayerBehaviorRecord?label=License)](https://github.com/AnzhiZhang/PlayerBehaviorRecord/blob/master/LICENSE)
-[![Modrith](https://img.shields.io/modrinth/v/ciA0JPWg?logo=modrinth&label=Modrinth&color=%2300AF5C)](https://modrinth.com/plugin/player-behavior-record)
-[![Release](https://shields.io/github/v/release/AnzhiZhang/PlayerBehaviorRecord?display_name=tag&include_prereleases&label=Release)](https://github.com/AnzhiZhang/PlayerBehaviorRecord/releases/latest)
+[![License](https://shields.io/github/license/BSR-Server/PlayerBehaviorRecord?label=License)](https://github.com/BSR-Server/PlayerBehaviorRecord/blob/master/LICENSE)
+[![Modrinth](https://img.shields.io/modrinth/v/ciA0JPWg?logo=modrinth&label=Modrinth&color=%2300AF5C)](https://modrinth.com/mod/player-behavior-record)
+[![Release](https://shields.io/github/v/release/BSR-Server/PlayerBehaviorRecord?display_name=tag&include_prereleases&label=Release)](https://github.com/BSR-Server/PlayerBehaviorRecord/releases/latest)
 
 > Record player behavior and send to [kafka](https://kafka.apache.org/).
+
+Supports Minecraft 1.16.x and 1.19.x.
 
 ## Configuration
 
@@ -12,7 +14,7 @@
 
 Thread pool size.
 
-Default: `10`
+Default: `4`
 
 ### `serverName`
 
@@ -37,6 +39,12 @@ Default: `localhost:9092`
 Kafka reconnect backoff max ms.
 
 Default: `5000`
+
+### `kafkaLingerMs`
+
+Kafka producer linger time in milliseconds.
+
+Default: `500`
 
 ### `kafkaTopic`
 

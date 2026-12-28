@@ -3,8 +3,8 @@ package com.zhanganzhi.playerbehaviorrecord.behaviors;
 import java.time.Instant;
 
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
 
 import com.zhanganzhi.playerbehaviorrecord.config.Config;
 import com.zhanganzhi.playerbehaviorrecord.kafka.KafkaManager;
@@ -42,20 +42,20 @@ public class PlayerLocationBehavior implements Runnable {
         String serverName = config.getServerName();
 
         // for each player
-        for (ServerPlayerEntity serverPlayerEntity : server.getPlayerManager().getPlayerList()) {
+        for (ServerPlayer serverPlayer : server.getPlayerList().getPlayers()) {
             // only record real player
-            if (Utils.isBot(serverPlayerEntity)) {
+            if (Utils.isBot(serverPlayer)) {
                 continue;
             }
 
             // get data and create object
-            Vec3d pos = serverPlayerEntity.getPos();
+            Vec3 pos = serverPlayer.position();
             PlayerLocationData playerLocationData = new PlayerLocationData(
                     now,
                     serverName,
-                    serverPlayerEntity.getUuidAsString(),
-                    serverPlayerEntity.getEntityName(),
-                    serverPlayerEntity.getServerWorld().getRegistryKey().getValue().toString(),
+                    serverPlayer.getStringUUID(),
+                    serverPlayer.getName().getString(),
+                    serverPlayer.getLevel().dimension().location().toString(),
                     pos.x,
                     pos.y,
                     pos.z

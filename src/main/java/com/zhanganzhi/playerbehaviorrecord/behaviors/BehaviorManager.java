@@ -5,7 +5,7 @@ import java.util.concurrent.ExecutorService;
 
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.level.ServerPlayer;
 
 import com.zhanganzhi.playerbehaviorrecord.PlayerBehaviorRecord;
 
@@ -38,11 +38,11 @@ public class BehaviorManager {
         this.submitRunnable(new PlayerLocationBehavior(this.playerBehaviorRecord, server));
     }
 
-    public void playerJoin(ServerPlayerEntity player) {
+    public void playerJoin(ServerPlayer player) {
         this.playerActivityBehaviorManager.join(player);
     }
 
-    public void playerDisconnect(ServerPlayerEntity player) {
+    public void playerDisconnect(ServerPlayer player) {
         this.submitRunnable(() -> this.playerActivityBehaviorManager.disconnect(player));
     }
 }

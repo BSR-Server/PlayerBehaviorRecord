@@ -2,7 +2,7 @@ package com.zhanganzhi.playerbehaviorrecord.events.listeners;
 
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.network.ServerPlayNetworkHandler;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 
 import com.zhanganzhi.playerbehaviorrecord.PlayerBehaviorRecord;
 
@@ -12,7 +12,7 @@ public class ServerPlayConnectionDisconnectEventListener extends BaseEventListen
     }
 
     @Override
-    public void onPlayDisconnect(ServerPlayNetworkHandler handler, MinecraftServer server) {
+    public void onPlayDisconnect(ServerGamePacketListenerImpl handler, MinecraftServer server) {
         this.playerBehaviorRecord.getBehaviorManager().playerDisconnect(handler.player);
     }
 }

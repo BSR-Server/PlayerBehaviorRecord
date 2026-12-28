@@ -5,73 +5,83 @@ on:
     branches:
       - master
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   release-please:
     runs-on: ubuntu-latest
     name: Release Please
 
     outputs:
-      release_created: ${{ steps.release-please.outputs.release_created }}
-      tag_name: ${{ steps.release-please.outputs.tag_name }}
+      releases_created: ${{ steps.release-please.outputs.releases_created }}
 
     steps:
       - name: Release Please
-        uses: googleapis/release-please-action@v4
+        uses: googleapis/release-please-action@v5
         id: release-please
         with:
-          config-file: .release-please/release-please-config.json
-          manifest-file: .release-please/.release-please-manifest.json
+          config-file: .github/release-please-config.json
+          manifest-file: .github/.release-please-manifest.json
 
   build-and-publish:
     runs-on: ubuntu-latest
-    name: Build and Publish
+    name: Build and Publish (${{ matrix.target }})
     needs: release-please
-    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    if: ${{ needs.release-please.outputs.releases_created == 'true' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: "1.16.5"
+            game-versions: "[1.16,1.17)"
+          - target: "1.19.2"
+            game-versions: "[1.19,1.20)"
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 25
           cache: gradle
 
       - name: Parse Version
         id: version
-        run: echo "version=$(echo "${{ needs.release-please.outputs.tag_name }}" | cut -c 2-)" >> "$GITHUB_OUTPUT"
+        run: echo "version=$(grep -E '^mod\.version = ' stonecutter.properties.toml | cut -d '\"' -f 2)" >> "$GITHUB_OUTPUT"
 
-      - name: Build with Gradle
+      - name: Build
         run: |
           chmod +x ./gradlew
-          ./gradlew build
+          ./gradlew :${{ matrix.target }}:buildAndCollect
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - name: Generate Latest Changelog
-        run: npx changelogithub --output LATEST_CHANGELOG.md
+      - name: Get Release Changelog
         env:
-          GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "v${{ steps.version.outputs.version }}" \
+            --json body -q .body > RELEASE_CHANGELOG.md
 
       - name: Publish
         uses: Kir-Antipov/mc-publish@v3.3
         with:
-          version: PlayerBehaviorRecord-${{ steps.version.outputs.version }}
+          version: PlayerBehaviorRecord-${{ steps.version.outputs.version }}-${{ matrix.target }}
+          name: PlayerBehaviorRecord-${{ steps.version.outputs.version }}-${{ matrix.target }}
 
           modrinth-id: ciA0JPWg
           modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
 
           files: |
-            build/libs/PlayerBehaviorRecord-${{ steps.version.outputs.version }}.jar
-          changelog-file: LATEST_CHANGELOG.md
+            build/libs/${{ steps.version.outputs.version }}/PlayerBehaviorRecord-${{ steps.version.outputs.version }}+${{ matrix.target }}.jar
+          changelog-file: RELEASE_CHANGELOG.md
 
           loaders: |
             fabric
+          game-versions: ${{ matrix.game-versions }}
           game-version-filter: releases
